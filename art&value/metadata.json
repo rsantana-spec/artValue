@@ -1,0 +1,8 @@
+{
+  "name": "Art&Value",
+  "description": "Plataforma web para artistas conectada a backend modular en Python: gestión de usuarios, catálogo de materiales físicos y digitales, operaciones de cálculo y cotizaciones.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

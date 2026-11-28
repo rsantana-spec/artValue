@@ -1,0 +1,2 @@
+# Dependencias de Python para Vercel Serverless Functions.
+# Art&Value utiliza únicamente la librería estándar de Python 3.

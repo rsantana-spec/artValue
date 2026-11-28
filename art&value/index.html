@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Art&amp;Value — Gestión y Cotización para Artistas</title>
+    <meta
+      name="description"
+      content="Plataforma web para artistas: gestión de cuentas, catálogo de materiales físicos y digitales, cálculo de tarifas y cotizaciones."
+    />
+    <meta property="og:title" content="Art&amp;Value — Gestión y Cotización para Artistas" />
+    <meta
+      property="og:description"
+      content="Plataforma web para artistas: gestión de cuentas, catálogo de materiales físicos y digitales, cálculo de tarifas y cotizaciones."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Tipografías: Bricolage Grotesque (Display), Plus Jakarta Sans (Cuerpo), JetBrains Mono (Cifras tabulares) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Hoja de estilos principal en la carpeta raíz -->
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- =====================================================================
+         BARRA SUPERIOR DE NAVEGACIÓN (Visible tras iniciar sesión)
+         ===================================================================== -->
+    <header class="barra-superior" id="barra-superior-app" hidden>
+      <!-- Zona 1: Marca (un solo elemento de texto) -->
+      <a href="#panel" class="marca-principal" data-ir-vista="panel">Art&amp;Value</a>
+
+      <!-- Zona 2: Enlaces de navegación de 1-2 palabras en una sola línea -->
+      <nav class="navegacion-principal" aria-label="Navegación principal">
+        <button type="button" class="enlace-nav activo" data-vista="panel">Panel</button>
+        <button type="button" class="enlace-nav" data-vista="cotizador">Cotizador</button>
+        <button type="button" class="enlace-nav" data-vista="materiales">Materiales</button>
+        <button type="button" class="enlace-nav" data-vista="operaciones">Operaciones</button>
+        <button type="button" class="enlace-nav" data-vista="usuarios">Cuenta</button>
+      </nav>
+
+      <!-- Zona 3: Acción primaria única y botón de menú móvil -->
+      <div class="zona-accion-header">
+        <button type="button" class="btn-primario-cta" id="btn-header-nueva-cotizacion">
+          Nueva cotización
+        </button>
+        <button
+          type="button"
+          class="btn-menu-movil"
+          id="btn-menu-movil"
+          aria-expanded="false"
+          aria-controls="menu-movil-panel"
+          aria-label="Abrir menú de navegación"
+        >
+          Menú
+        </button>
+      </div>
+    </header>
+
+    <!-- Menú desplegable exclusivo para pantallas pequeñas -->
+    <nav class="menu-movil" id="menu-movil-panel" hidden aria-label="Navegación móvil">
+      <button type="button" class="enlace-nav-movil activo" data-vista="panel">Panel</button>
+      <button type="button" class="enlace-nav-movil" data-vista="cotizador">Cotizador</button>
+      <button type="button" class="enlace-nav-movil" data-vista="materiales">Materiales</button>
+      <button type="button" class="enlace-nav-movil" data-vista="operaciones">Operaciones</button>
+      <button type="button" class="enlace-nav-movil" data-vista="usuarios">Cuenta</button>
+    </nav>
+
+    <!-- Contenedor global de notificaciones de éxito y error -->
+    <div
+      id="contenedor-notificaciones"
+      class="contenedor-notificaciones"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+
+    <!-- =====================================================================
+         PRIMERA VISTA: ACCESO (INICIO DE SESIÓN O REGISTRO)
+         ===================================================================== -->
+    <section id="vista-acceso" class="pantalla-acceso" aria-labelledby="titulo-acceso">
+      <div class="acceso-contenedor">
+        <div class="acceso-marca-fila">
+          <span class="acceso-wordmark">Art&amp;Value</span>
+        </div>
+
+        <div class="acceso-caja">
+          <div class="acceso-cabecera">
+            <h1 id="titulo-acceso" class="titulo-vista">Bienvenido a tu estudio de cotización</h1>
+            <p class="subtitulo-vista">
+              Inicia sesión con tu cuenta de artista o regístrate para calcular el valor de tus proyectos.
+            </p>
+          </div>
+
+          <!-- Selector entre Iniciar sesión y Registrarse -->
+          <div class="grupo-filtros acceso-tabs" role="tablist" aria-label="Modo de acceso">
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              class="btn-segmento activo"
+              id="tab-acceso-login"
+              data-modo-acceso="login"
+            >
+              Iniciar sesión
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              class="btn-segmento"
+              id="tab-acceso-registro"
+              data-modo-acceso="registro"
+            >
+              Crear cuenta
+            </button>
+          </div>
+
+          <!-- Formulario inicial: Iniciar sesión -->
+          <form id="form-acceso-login" class="acceso-formulario" novalidate>
+            <div class="campo-grupo">
+              <label for="acceso-login-nombre" class="etiqueta-campo">Nombre de usuario</label>
+              <input
+                type="text"
+                id="acceso-login-nombre"
+                class="campo-entrada"
+                placeholder="Ej. Yohan"
+                autocomplete="username"
+                required
+              />
+            </div>
+
+            <div class="campo-grupo">
+              <label for="acceso-login-pass" class="etiqueta-campo">Contraseña</label>
+              <input
+                type="password"
+                id="acceso-login-pass"
+                class="campo-entrada"
+                placeholder="Ingresa tu contraseña"
+                autocomplete="current-password"
+                required
+              />
+            </div>
+
+            <div id="acceso-login-feedback" class="feedback-inline" hidden role="alert"></div>
+
+            <button type="submit" class="btn-neon btn-ancho-completo" id="btn-acceso-login-submit">
+              Iniciar sesión
+            </button>
+
+            <div class="acceso-separador">
+              <span>¿Quieres probarlo rápido?</span>
+            </div>
+
+            <button type="button" class="btn-secundario btn-ancho-completo" id="btn-acceso-demo">
+              Entrar como Yohan (cuenta demo)
+            </button>
+          </form>
+
+          <!-- Formulario inicial: Registro -->
+          <form id="form-acceso-registro" class="acceso-formulario" hidden novalidate>
+            <div class="campo-grupo">
+              <label for="acceso-reg-nombre" class="etiqueta-campo">Elige un nombre de usuario</label>
+              <input
+                type="text"
+                id="acceso-reg-nombre"
+                class="campo-entrada"
+                placeholder="Ej. Valeria"
+                autocomplete="username"
+                required
+              />
+            </div>
+
+            <div class="campo-grupo">
+              <label for="acceso-reg-pass" class="etiqueta-campo">Crea una contraseña</label>
+              <input
+                type="password"
+                id="acceso-reg-pass"
+                class="campo-entrada"
+                placeholder="Mínimo 4 caracteres"
+                autocomplete="new-password"
+                required
+              />
+            </div>
+
+            <div class="campo-grupo">
+              <label for="acceso-reg-pass2" class="etiqueta-campo">Confirma tu contraseña</label>
+              <input
+                type="password"
+                id="acceso-reg-pass2"
+                class="campo-entrada"
+                placeholder="Repite la contraseña"
+                autocomplete="new-password"
+                required
+              />
+            </div>
+
+            <div id="acceso-reg-feedback" class="feedback-inline" hidden role="alert"></div>
+
+            <button type="submit" class="btn-morado btn-ancho-completo" id="btn-acceso-reg-submit">
+              Registrarme y entrar
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ESPACIO DE TRABAJO PRINCIPAL (Visible tras iniciar sesión)
+         ===================================================================== -->
+    <main class="contenedor-ancho contenido-principal" id="workspace-principal" hidden>
+      <!-- -------------------------------------------------------------------
+           VISTA 1: PANEL PRINCIPAL E HISTORIAL DE COTIZACIONES
+           ------------------------------------------------------------------- -->
+      <section id="vista-panel" class="vista-seccion" aria-labelledby="titulo-panel">
+        <div class="encabezado-vista">
+          <div>
+            <h1 id="titulo-panel" class="titulo-vista">Panel de cotizaciones</h1>
+            <p class="subtitulo-vista" id="saludo-panel-artista">
+              Resumen de proyectos calculados con mano de obra, insumos promedio y conversión de divisas.
+            </p>
+          </div>
+          <div class="acciones-encabezado">
+            <button type="button" class="btn-secundario" id="btn-recargar-panel">
+              Actualizar datos
+            </button>
+          </div>
+        </div>
+
+        <!-- Tira de 4 indicadores clave (ancho completo, cifras tabulares) -->
+        <div class="rejilla-kpis" id="panel-kpis" aria-label="Indicadores principales">
+          <div class="celda-kpi">
+            <span class="kpi-etiqueta">Cotizaciones guardadas</span>
+            <strong class="kpi-valor cifrado" id="kpi-total-cotizaciones">0</strong>
+            <span class="kpi-detalle">Historial disponible</span>
+          </div>
+          <div class="celda-kpi">
+            <span class="kpi-etiqueta">Promedio por proyecto</span>
+            <strong class="kpi-valor cifrado" id="kpi-promedio-mxn">$0.00 MXN</strong>
+            <span class="kpi-detalle">Valor medio calculado</span>
+          </div>
+          <div class="celda-kpi">
+            <span class="kpi-etiqueta">Materiales en catálogo</span>
+            <strong class="kpi-valor cifrado" id="kpi-total-materiales">0</strong>
+            <span class="kpi-detalle">Físicos y digitales activos</span>
+          </div>
+          <div class="celda-kpi">
+            <span class="kpi-etiqueta">Artistas registrados</span>
+            <strong class="kpi-valor cifrado" id="kpi-total-usuarios">0</strong>
+            <span class="kpi-detalle">Perfiles de estudio</span>
+          </div>
+        </div>
+
+        <!-- Barra de filtros para el historial de cotizaciones -->
+        <div class="barra-herramientas">
+          <div class="grupo-busqueda">
+            <label for="buscar-cotizacion" class="sr-only">Buscar cotización por proyecto o artista</label>
+            <input
+              type="search"
+              id="buscar-cotizacion"
+              class="campo-entrada"
+              placeholder="Buscar por título, artista o folio (ej. COT-1042)..."
+            />
+          </div>
+
+          <div class="grupo-filtros" role="group" aria-label="Filtrar cotizaciones por formato">
+            <button type="button" class="btn-segmento activo" data-filtro-cotizacion="Todos">
+              Todos
+            </button>
+            <button type="button" class="btn-segmento" data-filtro-cotizacion="Tradicional">
+              Tradicional
+            </button>
+            <button type="button" class="btn-segmento" data-filtro-cotizacion="Digital">
+              Digital
+            </button>
+          </div>
+        </div>
+
+        <div id="panel-contenedor-cotizaciones" class="superficie-tabla"></div>
+      </section>
+
+      <!-- -------------------------------------------------------------------
+           VISTA 2: COTIZADOR DEL ARTISTA
+           ------------------------------------------------------------------- -->
+      <section id="vista-cotizador" class="vista-seccion" hidden aria-labelledby="titulo-cotizador">
+        <div class="encabezado-vista">
+          <div>
+            <h1 id="titulo-cotizador" class="titulo-vista">Nueva cotización del artista</h1>
+            <p class="subtitulo-vista">
+              Define tu nivel de experiencia, formato, consumo de materiales y divisa de entrega.
+            </p>
+          </div>
+          <div class="acciones-encabezado">
+            <button type="button" class="btn-secundario" id="btn-limpiar-cotizacion">
+              Reiniciar formulario
+            </button>
+          </div>
+        </div>
+
+        <div class="rejilla-cotizador">
+          <!-- Columna izquierda: Configuración paso a paso -->
+          <form id="form-cotizacion" class="columna-formulario" novalidate>
+            <fieldset class="bloque-seccion">
+              <legend class="titulo-bloque">01. Proyecto y tarifa profesional</legend>
+
+              <div class="rejilla-campos">
+                <div class="campo-grupo campo-completo">
+                  <label for="cot-titulo" class="etiqueta-campo">Título del proyecto</label>
+                  <input
+                    type="text"
+                    id="cot-titulo"
+                    class="campo-entrada"
+                    placeholder="Ej. Retrato al óleo 50x70 o Concept Art de personaje"
+                    required
+                  />
+                </div>
+
+                <div class="campo-grupo">
+                  <label for="cot-artista" class="etiqueta-campo">Artista responsable</label>
+                  <input
+                    type="text"
+                    id="cot-artista"
+                    class="campo-entrada"
+                    placeholder="Nombre del artista"
+                    required
+                  />
+                </div>
+
+                <div class="campo-grupo">
+                  <label for="cot-nivel" class="etiqueta-campo">Nivel de trabajo</label>
+                  <select id="cot-nivel" class="campo-entrada">
+                    <option value="Junior">Junior ($180 MXN/h sugerido)</option>
+                    <option value="Semi Senior" selected>Semi Senior ($290 MXN/h sugerido)</option>
+                    <option value="Senior">Senior ($450 MXN/h sugerido)</option>
+                  </select>
+                </div>
+
+                <div class="campo-grupo">
+                  <label for="cot-precio-hora" class="etiqueta-campo">Precio por hora (MXN)</label>
+                  <input
+                    type="number"
+                    id="cot-precio-hora"
+                    class="campo-entrada cifrado"
+                    min="1"
+                    step="1"
+                    value="290"
+                    required
+                  />
+                </div>
+
+                <div class="campo-grupo">
+                  <label for="cot-horas" class="etiqueta-campo">Horas dedicadas</label>
+                  <input
+                    type="number"
+                    id="cot-horas"
+                    class="campo-entrada cifrado"
+                    min="0.5"
+                    step="0.5"
+                    value="12"
+                    required
+                  />
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="bloque-seccion">
+              <legend class="titulo-bloque">02. Pago, divisa y formato de trabajo</legend>
+
+              <div class="rejilla-campos">
+                <div class="campo-grupo">
+                  <label for="cot-metodo-pago" class="etiqueta-campo">Método de pago</label>
+                  <select id="cot-metodo-pago" class="campo-entrada">
+                    <option value="Transferencia">Transferencia</option>
+                    <option value="Efectivo">Efectivo</option>
+                    <option value="Otro">Otro</option>
+                  </select>
+                </div>
+
+                <div class="campo-grupo">
+                  <label for="cot-divisa" class="etiqueta-campo">Divisa de entrega</label>
+                  <select id="cot-divisa" class="campo-entrada">
+                    <option value="MXN">MXN — Peso mexicano</option>
+                    <option value="USD">USD — Dólar estadounidense</option>
+                    <option value="EUR">EUR — Euro</option>
+                    <option value="GBP">GBP — Libra esterlina</option>
+                    <option value="JPY">JPY — Yen japonés</option>
+                    <option value="AUD">AUD — Dólar australiano</option>
+                  </select>
+                </div>
+
+                <div class="campo-grupo" id="grupo-tipo-cambio" hidden>
+                  <label for="cot-tipo-cambio" class="etiqueta-campo">
+                    Tipo de cambio (1 <span id="span-divisa-cambio">USD</span> en MXN)
+                  </label>
+                  <input
+                    type="number"
+                    id="cot-tipo-cambio"
+                    class="campo-entrada cifrado"
+                    min="0.01"
+                    step="0.01"
+                    value="20.15"
+                  />
+                </div>
+
+                <div class="campo-grupo">
+                  <label for="cot-extras" class="etiqueta-campo">Costos extra en MXN</label>
+                  <input
+                    type="number"
+                    id="cot-extras"
+                    class="campo-entrada cifrado"
+                    min="0"
+                    step="1"
+                    value="0"
+                  />
+                </div>
+
+                <div class="campo-grupo campo-completo">
+                  <span class="etiqueta-campo">Formato de trabajo</span>
+                  <div class="grupo-filtros" role="group" aria-label="Formato de trabajo">
+                    <button type="button" class="btn-segmento activo" data-formato-cot="Tradicional">
+                      Tradicional
+                    </button>
+                    <button type="button" class="btn-segmento" data-formato-cot="Digital">
+                      Digital
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="bloque-seccion">
+              <legend class="titulo-bloque">03. Materiales utilizados</legend>
+              <p class="ayuda-campo">
+                Selecciona insumos del catálogo. Si el costo real pagado difiere del precio base, se aplica automáticamente el promedio entre ambos montos.
+              </p>
+
+              <div class="panel-agregar-material">
+                <div class="rejilla-campos">
+                  <div class="campo-grupo">
+                    <label for="sel-material-catalogo" class="etiqueta-campo">Material del catálogo</label>
+                    <select id="sel-material-catalogo" class="campo-entrada"></select>
+                  </div>
+
+                  <div class="campo-grupo">
+                    <label for="mat-cantidad" class="etiqueta-campo">Cantidad usada</label>
+                    <input
+                      type="number"
+                      id="mat-cantidad"
+                      class="campo-entrada cifrado"
+                      min="0.25"
+                      step="0.25"
+                      value="1"
+                    />
+                  </div>
+
+                  <div class="campo-grupo campo-completo">
+                    <div class="fila-inline-check">
+                      <label class="checkbox-etiqueta">
+                        <input type="checkbox" id="mat-uso-base" checked />
+                        <span>¿Te costó el precio base del catálogo?</span>
+                      </label>
+                      <span class="texto-referencia cifrado" id="mat-precio-base-ref">Base: $0.00 MXN</span>
+                    </div>
+                  </div>
+
+                  <div class="campo-grupo" id="grupo-precio-pagado" hidden>
+                    <label for="mat-precio-pagado" class="etiqueta-campo">Precio que pagaste (MXN)</label>
+                    <input
+                      type="number"
+                      id="mat-precio-pagado"
+                      class="campo-entrada cifrado"
+                      min="0"
+                      step="0.5"
+                      placeholder="Ej. 210"
+                    />
+                  </div>
+
+                  <div class="campo-grupo accion-alineada">
+                    <button type="button" class="btn-morado" id="btn-agregar-material-cot">
+                      Agregar material a la lista
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <details class="acordeon-personalizado">
+                <summary class="resumen-acordeon">
+                  ¿Utilizaste un material no incluido en el catálogo? (máx. 20)
+                </summary>
+                <div class="rejilla-campos contenido-acordeon">
+                  <div class="campo-grupo">
+                    <label for="custom-mat-nombre" class="etiqueta-campo">Nombre del material</label>
+                    <input
+                      type="text"
+                      id="custom-mat-nombre"
+                      class="campo-entrada"
+                      placeholder="Ej. Bastidor cedro 80x100"
+                    />
+                  </div>
+                  <div class="campo-grupo">
+                    <label for="custom-mat-precio" class="etiqueta-campo">Precio unitario (MXN)</label>
+                    <input
+                      type="number"
+                      id="custom-mat-precio"
+                      class="campo-entrada cifrado"
+                      min="0"
+                      step="0.5"
+                      placeholder="240"
+                    />
+                  </div>
+                  <div class="campo-grupo">
+                    <label for="custom-mat-cantidad" class="etiqueta-campo">Cantidad</label>
+                    <input
+                      type="number"
+                      id="custom-mat-cantidad"
+                      class="campo-entrada cifrado"
+                      min="0.25"
+                      step="0.25"
+                      value="1"
+                    />
+                  </div>
+                  <div class="campo-grupo accion-alineada">
+                    <button type="button" class="btn-secundario" id="btn-agregar-personalizado">
+                      Añadir personalizado
+                    </button>
+                  </div>
+                </div>
+              </details>
+
+              <div id="cot-lista-materiales" class="lista-materiales-cot"></div>
+            </fieldset>
+          </form>
+
+          <!-- Columna derecha: Resumen financiero en tiempo real -->
+          <aside class="resumen-cotizacion" aria-label="Resumen financiero de la cotización">
+            <h2 class="titulo-bloque">Resumen de cálculo</h2>
+            <p class="ayuda-campo">Desglose actualizado en tiempo real conforme ajustas tu proyecto.</p>
+
+            <dl class="lista-desglose">
+              <div class="fila-desglose">
+                <dt>Formato seleccionado</dt>
+                <dd id="res-formato">Tradicional</dd>
+              </div>
+              <div class="fila-desglose">
+                <dt>Materiales aplicados</dt>
+                <dd class="cifrado" id="res-materiales">$0.00 MXN</dd>
+              </div>
+              <div class="fila-desglose">
+                <dt>Mano de obra (<span id="res-horas-texto">12</span> h)</dt>
+                <dd class="cifrado" id="res-mano-obra">$3,480.00 MXN</dd>
+              </div>
+              <div class="fila-desglose">
+                <dt>Costos extra</dt>
+                <dd class="cifrado" id="res-extras">$0.00 MXN</dd>
+              </div>
+              <div class="fila-desglose fila-total-mxn">
+                <dt>Total en MXN</dt>
+                <dd class="cifrado" id="res-total-mxn">$3,480.00 MXN</dd>
+              </div>
+            </dl>
+
+            <div class="caja-resultado-final">
+              <span class="etiqueta-resultado-final">
+                Precio sugerido en <span id="res-divisa-nombre">MXN</span>
+              </span>
+              <strong class="valor-resultado-final cifrado" id="res-precio-final">$3,480.00 MXN</strong>
+            </div>
+
+            <button type="submit" form="form-cotizacion" class="btn-neon btn-ancho-completo" id="btn-guardar-cotizacion">
+              Calcular y guardar cotización
+            </button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- -------------------------------------------------------------------
+           VISTA 3: CATÁLOGO DE MATERIALES FÍSICOS Y DIGITALES
+           ------------------------------------------------------------------- -->
+      <section id="vista-materiales" class="vista-seccion" hidden aria-labelledby="titulo-materiales">
+        <div class="encabezado-vista">
+          <div>
+            <h1 id="titulo-materiales" class="titulo-vista">Catálogo de materiales</h1>
+            <p class="subtitulo-vista">
+              Administra tus insumos físicos y digitales, actualiza precios base y simula ajustes unitarios.
+            </p>
+          </div>
+          <div class="acciones-encabezado">
+            <button type="button" class="btn-secundario" id="btn-recargar-materiales">
+              Actualizar catálogo
+            </button>
+          </div>
+        </div>
+
+        <div class="rejilla-materiales-layout">
+          <form id="form-nuevo-material" class="panel-lateral-form" novalidate>
+            <h2 class="titulo-bloque">Registrar nuevo material</h2>
+            <p class="ayuda-campo">Añade un nuevo insumo físico o digital disponible para tus cotizaciones.</p>
+
+            <div class="campo-grupo">
+              <label for="nuevo-mat-nombre" class="etiqueta-campo">Nombre del material</label>
+              <input
+                type="text"
+                id="nuevo-mat-nombre"
+                class="campo-entrada"
+                placeholder="Ej. Óleo profesional o Tableta gráfica"
+                required
+              />
+            </div>
+
+            <div class="campo-grupo">
+              <label for="nuevo-mat-formato" class="etiqueta-campo">Categoría</label>
+              <select id="nuevo-mat-formato" class="campo-entrada">
+                <option value="Tradicional">Tradicional (Físico)</option>
+                <option value="Digital">Digital</option>
+              </select>
+            </div>
+
+            <div class="campo-grupo">
+              <label for="nuevo-mat-precio" class="etiqueta-campo">Precio base (MXN)</label>
+              <input
+                type="number"
+                id="nuevo-mat-precio"
+                class="campo-entrada cifrado"
+                min="0"
+                step="0.5"
+                placeholder="120"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn-morado btn-ancho-completo" id="btn-crear-material">
+              Guardar en catálogo
+            </button>
+
+            <hr class="divisor-sutil" />
+
+            <div class="simulador-regla-material">
+              <h3 class="titulo-subbloque">Simulador de precio promedio</h3>
+              <p class="ayuda-campo">
+                Calcula el costo promedio cuando el precio pagado varía respecto al catálogo.
+              </p>
+              <div class="rejilla-campos">
+                <div class="campo-grupo">
+                  <label for="sim-precio-base" class="etiqueta-campo">Base (MXN)</label>
+                  <input type="number" id="sim-precio-base" class="campo-entrada cifrado" value="150" min="0" step="1" />
+                </div>
+                <div class="campo-grupo">
+                  <label for="sim-precio-pagado" class="etiqueta-campo">Pagado (MXN)</label>
+                  <input type="number" id="sim-precio-pagado" class="campo-entrada cifrado" value="210" min="0" step="1" />
+                </div>
+              </div>
+              <div class="resultado-inline-simulador">
+                <span>Precio unitario resultante:</span>
+                <strong class="cifrado texto-neon" id="sim-resultado-promedio">$180.00 MXN</strong>
+              </div>
+            </div>
+          </form>
+
+          <div class="columna-catalogo">
+            <div class="barra-herramientas">
+              <div class="grupo-busqueda">
+                <label for="buscar-material" class="sr-only">Buscar material</label>
+                <input
+                  type="search"
+                  id="buscar-material"
+                  class="campo-entrada"
+                  placeholder="Filtrar por nombre o categoría..."
+                />
+              </div>
+
+              <div class="grupo-filtros" role="group" aria-label="Filtrar materiales por formato">
+                <button type="button" class="btn-segmento activo" data-filtro-material="Todos">
+                  Todos
+                </button>
+                <button type="button" class="btn-segmento" data-filtro-material="Tradicional">
+                  Físicos
+                </button>
+                <button type="button" class="btn-segmento" data-filtro-material="Digital">
+                  Digitales
+                </button>
+              </div>
+            </div>
+
+            <div id="contenedor-tabla-materiales" class="superficie-tabla"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- -------------------------------------------------------------------
+           VISTA 4: OPERACIONES FINANCIERAS Y CONVERSIÓN
+           ------------------------------------------------------------------- -->
+      <section id="vista-operaciones" class="vista-seccion" hidden aria-labelledby="titulo-operaciones">
+        <div class="encabezado-vista">
+          <div>
+            <h1 id="titulo-operaciones" class="titulo-vista">Operaciones y calculadoras</h1>
+            <p class="subtitulo-vista">
+              Herramientas rápidas para estimar mano de obra, convertir divisas y obtener promedios ponderados.
+            </p>
+          </div>
+        </div>
+
+        <div class="rejilla-operaciones">
+          <form id="form-op-mano-obra" class="modulo-operacion" novalidate>
+            <h2 class="titulo-bloque">01. Mano de obra</h2>
+            <p class="ayuda-campo">Calcula el monto total según las horas dedicadas y tu tarifa por hora.</p>
+
+            <div class="campo-grupo">
+              <label for="op-horas" class="etiqueta-campo">Horas trabajadas</label>
+              <input type="number" id="op-horas" class="campo-entrada cifrado" value="16" min="0.5" step="0.5" required />
+            </div>
+
+            <div class="campo-grupo">
+              <label for="op-tarifa" class="etiqueta-campo">Tarifa por hora (MXN)</label>
+              <input type="number" id="op-tarifa" class="campo-entrada cifrado" value="290" min="1" step="1" required />
+            </div>
+
+            <button type="submit" class="btn-morado btn-ancho-completo">
+              Calcular mano de obra
+            </button>
+
+            <div class="salida-operacion">
+              <span class="etiqueta-salida">Resultado MXN</span>
+              <strong class="valor-salida cifrado" id="out-op-mano-obra">$4,640.00 MXN</strong>
+            </div>
+          </form>
+
+          <form id="form-op-convertir" class="modulo-operacion" novalidate>
+            <h2 class="titulo-bloque">02. Conversor de divisa</h2>
+            <p class="ayuda-campo">Convierte un presupuesto en pesos mexicanos a la divisa de tu cliente.</p>
+
+            <div class="campo-grupo">
+              <label for="op-total-mxn" class="etiqueta-campo">Monto total en MXN</label>
+              <input type="number" id="op-total-mxn" class="campo-entrada cifrado" value="9270" min="0" step="1" required />
+            </div>
+
+            <div class="rejilla-campos">
+              <div class="campo-grupo">
+                <label for="op-divisa-destino" class="etiqueta-campo">Divisa</label>
+                <select id="op-divisa-destino" class="campo-entrada">
+                  <option value="USD">USD</option>
+                  <option value="EUR">EUR</option>
+                  <option value="GBP">GBP</option>
+                  <option value="JPY">JPY</option>
+                  <option value="AUD">AUD</option>
+                </select>
+              </div>
+              <div class="campo-grupo">
+                <label for="op-cambio" class="etiqueta-campo">Tipo de cambio</label>
+                <input type="number" id="op-cambio" class="campo-entrada cifrado" value="20.15" min="0.01" step="0.01" required />
+              </div>
+            </div>
+
+            <button type="submit" class="btn-morado btn-ancho-completo">
+              Convertir divisa
+            </button>
+
+            <div class="salida-operacion">
+              <span class="etiqueta-salida">Equivalente estimado</span>
+              <strong class="valor-salida cifrado" id="out-op-convertir">$460.05 USD</strong>
+            </div>
+          </form>
+
+          <form id="form-op-ponderado" class="modulo-operacion modulo-operacion-ancho" novalidate>
+            <div class="cabecera-ponderado">
+              <div>
+                <h2 class="titulo-bloque">03. Promedio ponderado</h2>
+                <p class="ayuda-campo">Pondera tarifas o gastos por etapas de trabajo según su peso en horas o unidades.</p>
+              </div>
+              <button type="button" class="btn-secundario" id="btn-agregar-fila-ponderado">
+                Agregar fila
+              </button>
+            </div>
+
+            <div id="lista-filas-ponderado" class="lista-filas-ponderado"></div>
+
+            <div class="pie-ponderado">
+              <button type="submit" class="btn-neon">Calcular promedio ponderado</button>
+              <div class="salida-operacion salida-compacta">
+                <span class="etiqueta-salida">Resultado ponderado</span>
+                <strong class="valor-salida cifrado" id="out-op-ponderado">$335.71 MXN</strong>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- -------------------------------------------------------------------
+           VISTA 5: CUENTA Y DIRECTORIO DE ARTISTAS
+           ------------------------------------------------------------------- -->
+      <section id="vista-usuarios" class="vista-seccion" hidden aria-labelledby="titulo-usuarios">
+        <div class="encabezado-vista">
+          <div>
+            <h1 id="titulo-usuarios" class="titulo-vista">Cuenta y artistas del estudio</h1>
+            <p class="subtitulo-vista" id="resumen-cuenta-activa">
+              Administra tu sesión activa, cambia de cuenta o registra un nuevo artista.
+            </p>
+          </div>
+          <div class="acciones-encabezado">
+            <button type="button" class="btn-peligro-sutil" id="btn-cerrar-sesion">
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+
+        <div class="rejilla-usuarios-formularios">
+          <form id="form-login" class="bloque-seccion" novalidate>
+            <h2 class="titulo-bloque">Cambiar de cuenta</h2>
+            <p class="ayuda-campo">Inicia sesión con otro perfil registrado en el estudio.</p>
+
+            <div class="campo-grupo">
+              <label for="login-nombre" class="etiqueta-campo">Nombre de usuario</label>
+              <input type="text" id="login-nombre" class="campo-entrada" placeholder="Ej. Koko" required />
+            </div>
+
+            <div class="campo-grupo">
+              <label for="login-pass" class="etiqueta-campo">Contraseña</label>
+              <input type="password" id="login-pass" class="campo-entrada" placeholder="••••••••" required />
+            </div>
+
+            <div class="acciones-login-rapido">
+              <button type="submit" class="btn-neon" id="btn-login-submit">Cambiar sesión</button>
+              <button type="button" class="btn-secundario" id="btn-demo-yohan">Usar cuenta Yohan</button>
+            </div>
+          </form>
+
+          <form id="form-registro" class="bloque-seccion" novalidate>
+            <h2 class="titulo-bloque">Registrar nuevo artista</h2>
+            <p class="ayuda-campo">Crea un perfil adicional para llevar cotizaciones independientes.</p>
+
+            <div class="campo-grupo">
+              <label for="reg-nombre" class="etiqueta-campo">Nuevo nombre de usuario</label>
+              <input type="text" id="reg-nombre" class="campo-entrada" placeholder="Ej. Elena" required />
+            </div>
+
+            <div class="campo-grupo">
+              <label for="reg-pass" class="etiqueta-campo">Contraseña</label>
+              <input type="password" id="reg-pass" class="campo-entrada" placeholder="Mínimo 4 caracteres" required />
+            </div>
+
+            <button type="submit" class="btn-morado" id="btn-reg-submit">Registrar artista</button>
+          </form>
+        </div>
+
+        <div class="bloque-directorio-usuarios">
+          <div class="encabezado-subseccion">
+            <h2 class="titulo-bloque">Artistas registrados</h2>
+            <button type="button" class="btn-secundario" id="btn-recargar-usuarios">
+              Actualizar lista
+            </button>
+          </div>
+          <div id="contenedor-tabla-usuarios" class="superficie-tabla"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Pie de página limpio sin nombres técnicos internos -->
+    <footer class="pie-pagina" id="pie-pagina-app" hidden>
+      <div class="contenedor-ancho pie-contenido">
+        <span>Art&amp;Value · Estudio de cotización para artistas</span>
+        <span class="texto-tenue" id="pie-usuario-activo">Sesión activa</span>
+      </div>
+    </footer>
+
+    <!-- Lógica JavaScript ES6+ en la carpeta raíz -->
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
